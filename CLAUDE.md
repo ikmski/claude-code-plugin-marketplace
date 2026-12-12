@@ -123,7 +123,7 @@ agent view（`claude agents`）のバックグラウンドセッション（`cla
 ### usage-log Plugin
 Location: `plugins/usage-log/`
 
-利用枠（5 時間・週）の使用率とリセット時刻を、セッション ID・cwd・累計コストの見積もりと一緒に `~/.local/state/claude-usage/<UTC の日付>/<セッション ID>.jsonl` へ JSON Lines で残す mod（`hooks/hooks.json` の modules 形式）。`session.measure` の `changed` に `rateLimits` が入るときだけ書く。コマンドや画面は持たない。
+利用枠（5 時間・週）の使用率とリセット時刻を、セッション ID・cwd・アカウント（ログインの記録 `.claude.json` から）・累計コストの見積もりと一緒に `~/.local/state/claude-usage/<UTC の日付>/<セッション ID>.jsonl` へ JSON Lines で残す mod（`hooks/hooks.json` の modules 形式）。`session.measure` の `changed` に `rateLimits` が入るときだけ書く。コマンドや画面は持たない。
 
 - tmux-agents と同じくテストを持つ。変更後は `claude plugin validate plugins/usage-log` と `claude plugin test plugins/usage-log` を通す
 
