@@ -1,0 +1,10 @@
+{
+    "name": "usage-log",
+    "version": "0.1.0",
+    "description": "Claude Code の利用枠（5 時間・週）の使用率とリセット時刻を、セッションごとに JSON Lines で ~/.local/state/claude-usage/ へ記録する mod",
+    "author": {
+        "name": "Masaki IKEDA",
+        "email": "ikeda.masaki@gmail.com"
+    },
+    "keywords": ["mod", "rate-limit", "usage", "log"]
+}
