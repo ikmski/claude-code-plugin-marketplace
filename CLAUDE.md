@@ -118,7 +118,14 @@ Location: `plugins/tmux-agents/`
 
 agent view（`claude agents`）のバックグラウンドセッション（`claude --bg`）を、リポジトリごとの tmux session / window で扱う mod（`hooks/hooks.json` が TypeScript の hooks モジュールを読む形式）。ペインで一覧を見て行から window へ移り、モデルは一覧・window の用意・停止ができる。セッション間のやり取り（依頼・返信）は持たない。user scope で入れ、人がいるセッションでは起動時にペインを開き、プロンプトの上の帯のボタンか `/tmux-agents` で開閉する。一覧はペインが表示されている間だけポーリングする。依存する `tmux-project` / `tmux-claude-attach` は ikmski/nix-config が配る（新しいセッションの名前の規則も tmux-claude-attach が持つ）。
 
-- このプラグインだけはテストを持つ。変更後は `claude plugin validate plugins/tmux-agents` と `claude plugin test plugins/tmux-agents` を通す
+- テストを持つ。変更後は `claude plugin validate plugins/tmux-agents` と `claude plugin test plugins/tmux-agents` を通す
+
+### usage-log Plugin
+Location: `plugins/usage-log/`
+
+利用枠（5 時間・週）の使用率とリセット時刻を、セッション ID・cwd・累計コストの見積もりと一緒に `~/.local/state/claude-usage/<UTC の日付>/<セッション ID>.jsonl` へ JSON Lines で残す mod（`hooks/hooks.json` の modules 形式）。`session.measure` の `changed` に `rateLimits` が入るときだけ書く。コマンドや画面は持たない。
+
+- tmux-agents と同じくテストを持つ。変更後は `claude plugin validate plugins/usage-log` と `claude plugin test plugins/usage-log` を通す
 
 ## Adding New Plugins
 

@@ -41,6 +41,11 @@
             "name": "tmux-agents",
             "source": "./plugins/tmux-agents",
             "description": "agent view（claude agents）のバックグラウンドセッションを、リポジトリごとの tmux session / window で一覧・行き来する mod"
+        },
+        {
+            "name": "usage-log",
+            "source": "./plugins/usage-log",
+            "description": "Claude Code の利用枠（5 時間・週）の使用率とリセット時刻を、セッションごとに JSON Lines で ~/.local/state/claude-usage/ へ記録する mod"
         }
     ]
 }
