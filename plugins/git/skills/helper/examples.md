@@ -1,34 +1,22 @@
 # Git Helper Examples
 
 Git Helper Skill の典型的な会話フロー。
-各例は「ユーザー発話 → Claude の提案・確認 → ユーザー承認 → Claude の実行と結果提示」の流れで示す。
-読み取り系コマンド（`git status`, `git log`, `git branch --show-current` 等）は承認不要で実行してから結果を提示する。
+作業ブランチの上の操作（ブランチ作成、コミット、作業ブランチの push、PR 作成）と読み取り系コマンドは、確認を待たずに実行して結果を伝える。
+既定ブランチへの直接 push、マージ、強制 push・履歴の書き換え、タグ付けなど `reference.md` §1.1 の「確認を取る」操作だけ、実行の前に確認を取る。
 
 ---
 
 ## 例 1: 新しいブランチを作成
 
 **User**
-> 新しく `login-ui` ブランチを作ってください。
+> ログインフォームのバリデーションを足すブランチを作ってください。
 
 **Claude**
-> 現在のブランチと作業状態を確認します。
+> （`git status` で作業状態を確認し、`git fetch` のあと実行）
 > ```bash
-> git status
-> git branch --show-current
+> git switch -c feat/login-validation origin/main
 > ```
-> （結果を提示）
->
-> 以下のコマンドで `login-ui` ブランチを作成・切替します。実行してよいですか？
-> ```bash
-> git checkout -b login-ui
-> ```
-
-**User**
-> はい。
-
-**Claude**
-> （実行後）`git branch --show-current` → `login-ui`。切替完了しました。
+> `origin/main` の最新から `feat/login-validation` を作って切り替えました。
 
 ---
 
@@ -38,22 +26,14 @@ Git Helper Skill の典型的な会話フロー。
 > 変更をコミットしてください。
 
 **Claude**
-> `git status` / `git diff --staged` で変更内容を確認します。
->
-> - `LoginForm.vue`: バリデーション処理を追加
-> - `App.vue`: ローディング表示を調整
->
-> コミットメッセージの案：
+> （`git status` / `git diff --staged` で差分を見直し、機密情報・デバッグの残り・範囲外の変更が無いことを確かめてからコミット）
 > ```
-> feat(ui): add validation to login form and adjust loading behavior
+> feat(ui): ログインフォームで不正な入力を送信前に弾く
 > ```
-> このメッセージでコミットしてよいですか？
-
-**User**
-> お願いします。
-
-**Claude**
-> （`git commit` 実行後、`git log -1 --oneline` の結果を提示）
+> でコミットしました（`git log -1 --oneline` の結果を提示）。
+>
+> - `LoginForm.vue`: 入力のバリデーション
+> - `App.vue`: バリデーション中のローディング表示
 
 ---
 
@@ -64,7 +44,7 @@ Git Helper Skill の典型的な会話フロー。
 
 **Claude**
 > （`git branch --show-current` を実行）
-> 現在のブランチは `feature/login-ui` です。他のブランチも一覧しますか？
+> 現在のブランチは `feat/login-validation` です。他のブランチも一覧しますか？
 
 ---
 
@@ -80,7 +60,7 @@ Git Helper Skill の典型的な会話フロー。
 > ```
 > （結果を提示）
 >
-> 署名付きタグで作成します（GPG/SSH 署名鍵の設定が必要）。設定済みなら以下を実行してよいですか？
+> タグ付けは確認を取ってから行います。署名付きタグで作成します（GPG/SSH 署名鍵の設定が必要）。設定済みなら以下を実行してよいですか？
 > ```bash
 > git tag -s v1.2.0 -m "release 1.2.0"
 > ```
@@ -125,26 +105,25 @@ Git Helper Skill の典型的な会話フロー。
 > このブランチで PR を作ってください。
 
 **Claude**
-> 現在のブランチと base branch との差分を確認します。
+> （現在のブランチが既定ブランチでないこと、`git log --oneline main..HEAD` に機密情報・想定外のコミットが無いことを確かめてから実行）
 > ```bash
-> git status
-> git log --oneline --graph main..HEAD
+> git push -u origin feat/login-validation
+> gh pr create --base main --title "feat(ui): ログインフォームで不正な入力を送信前に弾く" --body "..."
 > ```
-> （結果を提示。機密情報・想定外の変更がないか確認）
+> PR を作りました（URL を提示）。本文は次の形です。
 >
-> 以下の内容で PR を作成してよいですか？
+> - 目的: 不正な入力がサーバーまで届かないようにする
+> - 変更: フォームのバリデーションと、その間のローディング表示
+> - 確認したこと: 実行したテストと、手で確かめた操作
+> - 確認していないこと: 確かめられなかった環境や操作
 >
-> - Title: `feat(ui): add login form validation`
-> - Body:
->   - 概要: ログインフォームに入力バリデーションを追加
->   - 変更点（base 差分から抽出した主要コミット）
->   - テスト手順
->
-> 実行コマンド：
-> ```bash
-> git push -u origin feature/login-ui
-> gh pr create --base main --title "..." --body "..."
-> ```
+> マージは指示をいただいてから行います。
+
+**User**
+> 直接 main に push して。
+
+**Claude**
+> 既定ブランチ（`main`）への直接 push は確認を取る操作です。既定ブランチへは PR を通すのが既定ですが、PR を通さずに `git push origin HEAD:main` してよいですか？
 
 ---
 
@@ -154,18 +133,18 @@ Git Helper Skill の典型的な会話フロー。
 > rebase したので force push してください。
 
 **Claude**
-> `git push -f` は使わず、`--force-with-lease` を使います。リモートに他者の追加コミットがある場合は中断されます。
+> 強制 push は履歴を書き換えるので、実行の前に確認を取ります。`git push -f` は使わず、`--force-with-lease` を使います。リモートに他者の追加コミットがある場合は中断されます。
 >
 > 現在のブランチと対象リモートを確認します。
 > ```bash
 > git branch --show-current
-> git log --oneline origin/feature/login-ui..HEAD
-> git log --oneline HEAD..origin/feature/login-ui
+> git log --oneline origin/feat/login-validation..HEAD
+> git log --oneline HEAD..origin/feat/login-validation
 > ```
 > （上書きされるリモート側コミットが無いことを確認して提示）
 >
 > 以下を実行してよいですか？
 > ```bash
-> git push --force-with-lease origin feature/login-ui
+> git push --force-with-lease origin feat/login-validation
 > ```
-> 他者が同じブランチで作業している場合は、事前に連絡を取ることを推奨します。
+> 既定ブランチの取り込みが目的なら、rebase の代わりにマージで取り込めば強制 push は要りません。他者が同じブランチで作業している場合は、事前に連絡を取ることを推奨します。

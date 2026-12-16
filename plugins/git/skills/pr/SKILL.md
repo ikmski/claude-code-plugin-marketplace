@@ -10,7 +10,11 @@ allowed-tools:
 現在のブランチを push して PullRequest を作成してください。
 
 - base branch は `$ARGUMENTS`。引数が指定されなかった場合は GitHub 上のデフォルトブランチを使用してください。
-- push 前に `git status` と `git log --oneline --graph -n 10` で投入されるコミット範囲をユーザーに提示してください。
-- base branch との差分から PR タイトル・本文を生成し、`gh pr create` で作成してください。
+- 現在のブランチが既定ブランチなら、push せずに止めてユーザーに確認してください。既定ブランチへは PR を通します。
+- ブランチ名がツールが自動で付けた名前（`worktree-…` など）で、まだ push していなければ、`<type>/<内容>` に `git branch -m` で付け替えてください。
+- push 前に `git log --oneline <base>..HEAD` で投入されるコミットを自分で見直してください（機密情報、意図しないコミット）。問題がなければ確認を待たずに push してください。
+- base branch との差分から PR タイトル・本文を生成し、`gh pr create` で作成してください。本文はリポジトリの PR テンプレートがあればそれに従い、無ければ「目的 / 変更 / 確認したこと / 確認していないこと」にします。確認していないことを、確認したことに混ぜないでください。
+- 検証が通っていれば通常の PR にします。ドラフトにするのは途中経過を見せるときだけです。
+- マージはしません。会話で指示されたときだけ行います。
 
-安全対策・機密情報チェック・強制 push の扱いは `${CLAUDE_PLUGIN_ROOT}/skills/helper/reference.md` を参照してください。
+利用者やプロジェクトに PR の規約があれば、そちらを優先してください。確認を取る操作・機密情報チェック・強制 push の扱いは `${CLAUDE_PLUGIN_ROOT}/skills/helper/reference.md` を参照してください。
