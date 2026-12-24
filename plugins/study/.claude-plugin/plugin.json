@@ -1,0 +1,10 @@
+{
+    "name": "study",
+    "version": "0.1.0",
+    "description": "リポジトリを深く理解するための対話。質問に根拠つきで答え、関連する情報と深掘りの材料を添える",
+    "author": {
+        "name": "Masaki IKEDA",
+        "email": "ikeda.masaki@gmail.com"
+    },
+    "keywords": ["learning", "code-reading", "onboarding", "architecture"]
+}

@@ -127,6 +127,14 @@ Location: `plugins/usage-log/`
 
 - tmux-agents と同じくテストを持つ。変更後は `claude plugin validate plugins/usage-log` と `claude plugin test plugins/usage-log` を通す
 
+### study Plugin
+Location: `plugins/study/`
+
+リポジトリを人が深く理解するための対話を助けるプラグイン。
+
+- `/study:ask` - 質問にまず直接答え、根拠の場所と、関連する情報・深掘りの材料を添える。理解度を試す問いは出さない。質問なしで呼ぶと、リポジトリの短い地図と読み始める場所を示す
+- 特定のリポジトリの構成を前提にしない。文書の場所は、対象のリポジトリの指示書と README から見つける
+
 ## Adding New Plugins
 
 1. Create plugin directory under `plugins/{plugin-name}/`
