@@ -46,6 +46,11 @@
             "name": "usage-log",
             "source": "./plugins/usage-log",
             "description": "Claude Code の利用枠（5 時間・週）の使用率とリセット時刻を、セッションごとに JSON Lines で ~/.local/state/claude-usage/ へ記録する mod"
+        },
+        {
+            "name": "study",
+            "source": "./plugins/study",
+            "description": "リポジトリを深く理解するための対話。質問に根拠つきで答え、関連する情報と深掘りの材料を添える"
         }
     ]
 }
